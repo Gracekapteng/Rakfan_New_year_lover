@@ -70,10 +70,10 @@
 
         /* Glassmorphism Cards */
         .pastel-card {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.80);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 2px solid rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.92);
             box-shadow: 0 15px 35px rgba(155, 89, 182, 0.18), 0 5px 15px rgba(251, 111, 146, 0.12);
         }
 
@@ -151,17 +151,17 @@
             bottom: 100%;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             color: #4a235a;
             padding: 8px 14px;
             border-radius: 18px;
             font-size: 0.85rem;
             font-weight: 500;
-            max-width: 165px;
+            max-width: 170px;
             width: max-content;
             text-align: center;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
             word-break: break-word;
             z-index: 30;
@@ -173,7 +173,7 @@
             left: 50%;
             transform: translateX(-50%);
             border: 7px solid transparent;
-            border-top-color: rgba(255, 255, 255, 0.95);
+            border-top-color: rgba(255, 255, 255, 0.96);
         }
         @keyframes popIn {
             0% { opacity: 0; transform: translateX(-50%) scale(0.5) translateY(10px); }
@@ -221,69 +221,112 @@
     <!-- Pastel Floating Hearts/Sparkles Container (Scenes 1-4) -->
     <div id="pastel-bg-layer" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
 
-    <!-- Night Sky Canvas (Stars, Shooting Stars, Fireflies & Fireworks for Scene 5) -->
+    <!-- Night Sky Canvas (Stars, Fireflies & Fireworks for Scene 5) -->
     <canvas id="night-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 hidden"></canvas>
 
     <!-- ========================================================== -->
-    <!-- MAIN APP CONTAINER (SCENES 1 - 4: PASTEL THEME)            -->
+    <!-- MAIN APP CONTAINER (PASTEL THEME)                          -->
     <!-- ========================================================== -->
     <div id="pastel-app" class="relative z-10 min-h-screen w-full flex items-center justify-center p-4 py-8">
 
-        <!-- SCENE 1: Ask Player 1's Name -->
-        <section id="scene-1" class="scene active flex-col items-center w-full max-w-md pastel-card rounded-3xl p-7 sm:p-9 text-center">
-            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center shadow-md mb-4">
+        <!-- SCENE 0: MULTIPLAYER ROOM LOBBY -->
+        <section id="scene-lobby" class="scene active flex-col items-center w-full max-w-md pastel-card rounded-3xl p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-deepRose to-purple-500 flex items-center justify-center shadow-lg mb-3 text-3xl text-white">
+                💕
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold font-cute text-purple-900 mb-1">
+                เคาดาวกับแฟน
+            </h1>
+            <p class="text-xs sm:text-sm text-purple-700/80 mb-5">
+                เล่นด้วยกันจากคนละเครื่อง! สร้างห้องหรือกรอกรหัสห้องเพื่อมาเจอกันในฉากดูดาว ✨
+            </p>
+
+            <!-- Connection Status Badge -->
+            <div id="conn-badge" class="mb-4 px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-700 inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span>กำลังเชื่อมต่อระบบออนไลน์...</span>
+            </div>
+
+            <!-- Role Selection -->
+            <div class="w-full text-left mb-4">
+                <label class="text-xs font-semibold text-purple-800 ml-1 mb-1.5 block">เลือกฝั่งของตัวเอง:</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="role-btn-1" onclick="selectRole(1)" class="py-3 px-3 rounded-2xl border-2 border-deepRose bg-pink-100 text-deepRose text-3xl flex items-center justify-center transition cursor-pointer">
+                        👩🏻
+                    </button>
+                    <button id="role-btn-2" onclick="selectRole(2)" class="py-3 px-3 rounded-2xl border-2 border-purple-200 bg-white/80 text-purple-700 text-3xl flex items-center justify-center transition cursor-pointer">
+                        👨🏻
+                    </button>
+                </div>
+            </div>
+
+            <!-- Create New Room -->
+            <button onclick="createNewRoom()"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-deepRose to-purple-500 text-white font-semibold text-base shadow-lg shadow-pink-300/60 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer mb-4">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>สร้างห้องใหม่ให้แฟนเข้า</span>
+            </button>
+
+            <div class="flex items-center gap-3 w-full mb-4 text-xs text-purple-400">
+                <div class="flex-1 h-px bg-purple-200"></div>
+                <span>หรือมีรหัสห้องแล้ว</span>
+                <div class="flex-1 h-px bg-purple-200"></div>
+            </div>
+
+            <!-- Join Existing Room -->
+            <div class="flex gap-2 w-full mb-3">
+                <input id="input-room-code" type="text" maxlength="8" placeholder="เช่น LOVE27"
+                    class="flex-1 px-4 py-3 rounded-2xl border-2 border-purple-200 bg-white/90 text-purple-900 placeholder-purple-300 text-center font-mono font-bold uppercase text-base focus:outline-none focus:border-purple-500 transition">
+                <button onclick="joinExistingRoom()"
+                    class="px-5 py-3 rounded-2xl bg-purple-600 text-white font-semibold text-sm shadow-md hover:bg-purple-700 active:scale-95 transition cursor-pointer">
+                    เข้าห้อง
+                </button>
+            </div>
+        </section>
+
+        <!-- SCENE 1: Enter OWN Name -->
+        <section id="scene-name" class="scene flex-col items-center w-full max-w-md pastel-card rounded-3xl p-7 sm:p-9 text-center">
+            <!-- Room Code Pill -->
+            <div class="w-full flex items-center justify-between bg-white/80 rounded-2xl px-4 py-2 border border-pink-200 mb-5">
+                <div class="text-left">
+                    <span class="text-[10px] text-purple-500 block leading-none">รหัสห้อง (ส่งให้แฟน)</span>
+                    <span id="display-room-code" class="font-mono font-bold text-deepRose text-lg tracking-wider">----</span>
+                </div>
+                <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-xl bg-pink-100 text-deepRose text-xs font-semibold hover:bg-pink-200 transition cursor-pointer">
+                    <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+                </button>
+            </div>
+
+            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-pastelPink to-pastelPurple flex items-center justify-center shadow-md mb-3">
                 <span class="text-3xl">🥰</span>
             </div>
-            <span class="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full bg-pink-100 text-deepRose mb-2">
-                เริ่มต้นคืนพิเศษของเรา
+            <span id="my-role-label" class="text-xs font-semibold px-3 py-1 rounded-full bg-purple-100 text-purple-600 mb-2">
+                ผู้เล่นฝั่ง 1
             </span>
-            <h1 class="text-2xl sm:text-3xl font-bold font-cute text-purple-900 mb-2">
+            <h2 class="text-2xl font-bold font-cute text-purple-900 mb-1.5">
                 เธอชื่ออะไรน้า? 💕
-            </h1>
-            <p class="text-sm text-purple-700/80 mb-6">
-                พิมพ์ชื่อของตัวเองหรือชื่อเล่นน่ารักๆ ที่แฟนชอบเรียกได้เลย
+            </h2>
+            <p class="text-xs sm:text-sm text-purple-700/80 mb-5">
+                พิมพ์ชื่อของตัวเองคนเดียวได้เลย ชื่อจะไปโผล่บนหัวตัวละครในฉากอัตโนมัติ!
             </p>
-            <input id="input-name1" type="text" maxlength="20" placeholder="เช่น มีน, น้องมิ้นท์, เค้าเอง..."
-                class="w-full px-5 py-3.5 rounded-2xl border-2 border-pink-200 bg-white/90 text-purple-900 placeholder-purple-300 text-center text-lg font-medium focus:outline-none focus:border-deepRose focus:ring-4 focus:ring-pink-200/50 transition mb-5">
-            <button onclick="goScene2()"
+            <input id="input-my-name" type="text" maxlength="16" placeholder="พิมพ์ชื่อเล่นน่ารักๆ ของเธอ..."
+                class="w-full px-5 py-3.5 rounded-2xl border-2 border-pink-200 bg-white/90 text-purple-900 placeholder-purple-300 text-center text-lg font-medium focus:outline-none focus:border-deepRose focus:ring-4 focus:ring-pink-200/50 transition mb-4">
+
+            <!-- Partner Live Status -->
+            <div id="partner-lobby-status" class="w-full text-xs text-purple-600 bg-white/60 rounded-xl py-2 px-3 mb-5 border border-purple-100">
+                รอแฟนเข้าห้องอยู่...
+            </div>
+
+            <button onclick="submitMyName()"
                 class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-deepRose to-purple-500 text-white font-semibold text-base shadow-lg shadow-pink-300/60 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>ถัดไปเลย</span>
+                <span>ไปตอบคำถามกัน!</span>
                 <i class="fa-solid fa-arrow-right"></i>
             </button>
         </section>
 
-        <!-- SCENE 2: Ask Partner's Name -->
-        <section id="scene-2" class="scene flex-col items-center w-full max-w-md pastel-card rounded-3xl p-7 sm:p-9 text-center">
-            <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-pastelPurple to-blue-200 flex items-center justify-center shadow-md mb-4">
-                <span class="text-3xl">💖</span>
-            </div>
-            <span class="text-xs font-medium tracking-wider uppercase px-3 py-1 rounded-full bg-purple-100 text-purple-600 mb-2">
-                สวัสดี <span class="p1-name-display"></span> ✨
-            </span>
-            <h2 class="text-2xl sm:text-3xl font-bold font-cute text-purple-900 mb-2">
-                แล้วแฟนเธอชื่ออะไรคะ? 🥰
-            </h2>
-            <p class="text-sm text-purple-700/80 mb-6">
-                คนพิเศษที่จะมาเคาต์ดาวน์ข้ามปี 2027 ไปด้วยกัน
-            </p>
-            <input id="input-name2" type="text" maxlength="20" placeholder="เช่น บีม, พี่ก้อง, ที่รัก..."
-                class="w-full px-5 py-3.5 rounded-2xl border-2 border-purple-200 bg-white/90 text-purple-900 placeholder-purple-300 text-center text-lg font-medium focus:outline-none focus:border-purple-500 focus:ring-4 focus:ring-purple-200/50 transition mb-5">
-            <div class="flex gap-3 w-full">
-                <button onclick="showScene('scene-1')" class="px-5 py-3.5 rounded-2xl bg-white/80 border border-purple-200 text-purple-700 font-medium hover:bg-white transition cursor-pointer">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-                <button onclick="startQuiz()"
-                    class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-purple-500 to-deepRose text-white font-semibold text-base shadow-lg shadow-purple-300/60 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
-                    <span>เริ่มตอบคำถามกัน!</span>
-                    <i class="fa-solid fa-heart"></i>
-                </button>
-            </div>
-        </section>
-
-        <!-- SCENE 3: 5-Question Quiz (One by One) -->
-        <section id="scene-3" class="scene flex-col items-center w-full max-w-lg pastel-card rounded-3xl p-6 sm:p-8">
-            <!-- Progress Bar -->
-            <div class="w-full mb-6">
+        <!-- SCENE 2: 5-Question Quiz (One by One) -->
+        <section id="scene-quiz" class="scene flex-col items-center w-full max-w-lg pastel-card rounded-3xl p-6 sm:p-8">
+            <div class="w-full mb-5">
                 <div class="flex justify-between items-center text-xs font-semibold text-purple-700 mb-2">
                     <span class="px-2.5 py-0.5 rounded-full bg-pink-100 text-deepRose">ควิชคู่รักของเรา</span>
                     <span id="quiz-progress-text">ข้อที่ 1 / 5</span>
@@ -293,21 +336,18 @@
                 </div>
             </div>
 
-            <!-- Question Content -->
-            <div class="w-full text-center mb-6">
-                <div id="quiz-emoji" class="text-4xl mb-3">💌</div>
+            <div class="w-full text-center mb-5">
+                <div id="quiz-emoji" class="text-4xl mb-2">💌</div>
                 <h2 id="quiz-question" class="text-xl sm:text-2xl font-bold font-cute text-purple-900 leading-snug">
                     เจอกับแฟนได้ยังไง?
                 </h2>
             </div>
 
-            <!-- Text Input Answer Area (Q1, Q2, Q3, Q5) -->
             <div id="quiz-text-area" class="w-full mb-5">
                 <textarea id="quiz-text-input" rows="3" placeholder="พิมพ์คำตอบน่ารักๆ ของเธอตรงนี้ได้เลย..."
                     class="w-full p-4 rounded-2xl border-2 border-pink-200 bg-white/90 text-purple-900 placeholder-purple-300 text-base focus:outline-none focus:border-deepRose focus:ring-4 focus:ring-pink-200/40 resize-none transition"></textarea>
             </div>
 
-            <!-- Multiple Choice Area (Q4: Anniversary Date 10/12/2026) -->
             <div id="quiz-choice-area" class="w-full grid grid-cols-2 gap-3 mb-5 hidden">
                 <button onclick="selectAnniversary('12/10/2026', this)" class="choice-btn py-3.5 px-3 rounded-2xl border-2 border-purple-200 bg-white/90 text-purple-900 font-semibold text-base hover:border-deepRose hover:bg-pink-50 active:scale-95 transition cursor-pointer">
                     12/10/2026
@@ -323,10 +363,8 @@
                 </button>
             </div>
 
-            <!-- Instant Feedback Banner (for Q4) -->
             <div id="quiz-feedback" class="w-full hidden mb-4 p-3 rounded-2xl text-center text-sm font-medium transition-all"></div>
 
-            <!-- Navigation Buttons -->
             <div class="flex gap-3 w-full">
                 <button onclick="prevQuiz()" class="px-5 py-3.5 rounded-2xl bg-white/80 border border-purple-200 text-purple-700 font-medium hover:bg-white transition cursor-pointer">
                     <i class="fa-solid fa-arrow-left"></i>
@@ -339,94 +377,74 @@
             </div>
         </section>
 
-        <!-- SCENE 4: Avatar Customization (2 Cute Characters Side by Side) -->
-        <section id="scene-4" class="scene flex-col items-center w-full max-w-3xl pastel-card rounded-3xl p-5 sm:p-7">
-            <div class="text-center mb-4">
+        <!-- SCENE 3: INDIVIDUAL AVATAR CUSTOMIZATION ("แต่งตัวใครแต่งตัวมัน") -->
+        <section id="scene-avatar" class="scene flex-col items-center w-full max-w-lg pastel-card rounded-3xl p-5 sm:p-7">
+            <div class="text-center mb-3">
                 <span class="text-xs font-semibold px-3 py-1 rounded-full bg-purple-100 text-purple-600">
-                    ✨ ห้องแต่งตัวของเรา ✨
+                    ✨ แต่งตัวใครแต่งตัวมัน ✨
                 </span>
                 <h2 class="text-xl sm:text-2xl font-bold font-cute text-purple-900 mt-1.5">
-                    มาแต่งตัวละครทั้งสองคนกันเลย!
+                    แต่งตัวละครของ <span id="avatar-owner-name" class="text-deepRose">เธอ</span>
                 </h2>
+                <p class="text-xs text-purple-700/80">แต่งเสร็จแล้วไปเจอกับแฟนในฉากดูดาวกันเลย!</p>
             </div>
 
-            <!-- Live Side-by-Side Preview -->
-            <div class="w-full bg-gradient-to-b from-purple-100/70 to-pink-100/70 rounded-3xl p-4 mb-4 flex items-end justify-center gap-6 sm:gap-14 border border-white/80">
-                <div class="flex flex-col items-center cursor-pointer" onclick="selectCharToEdit(1)">
-                    <div id="preview-char1" class="w-28 h-36 sm:w-32 sm:h-40 transition-transform hover:scale-105"></div>
-                    <span id="label-char1" class="mt-1 px-3 py-0.5 rounded-full text-xs font-semibold bg-deepRose text-white shadow-sm">
-                        ตัวละคร 1
-                    </span>
-                </div>
-                <div class="text-2xl text-deepRose animate-pulse pb-10">💕</div>
-                <div class="flex flex-col items-center cursor-pointer" onclick="selectCharToEdit(2)">
-                    <div id="preview-char2" class="w-28 h-36 sm:w-32 sm:h-40 transition-transform hover:scale-105"></div>
-                    <span id="label-char2" class="mt-1 px-3 py-0.5 rounded-full text-xs font-semibold bg-purple-500 text-white shadow-sm">
-                        ตัวละคร 2
-                    </span>
-                </div>
-            </div>
-
-            <!-- Toggle Which Character to Customize -->
-            <div class="grid grid-cols-2 gap-2 w-full max-w-sm mb-4 bg-white/60 p-1.5 rounded-2xl border border-pink-200">
-                <button id="edit-btn-1" onclick="selectCharToEdit(1)" class="py-2 rounded-xl text-sm font-semibold transition bg-gradient-to-r from-deepRose to-pink-400 text-white shadow cursor-pointer">
-                    แต่งตัว <span class="p1-name-display"></span>
-                </button>
-                <button id="edit-btn-2" onclick="selectCharToEdit(2)" class="py-2 rounded-xl text-sm font-semibold transition text-purple-700 hover:bg-white/70 cursor-pointer">
-                    แต่งตัว <span class="p2-name-display"></span>
-                </button>
+            <!-- Live Solo Preview -->
+            <div class="w-full bg-gradient-to-b from-purple-100/70 to-pink-100/70 rounded-3xl p-4 mb-4 flex flex-col items-center justify-center border border-white/80">
+                <div id="my-avatar-preview" class="w-32 h-40 transition-transform hover:scale-105"></div>
+                <span id="my-avatar-label" class="mt-1 px-4 py-0.5 rounded-full text-xs font-semibold bg-deepRose text-white shadow-sm">
+                    ฉัน
+                </span>
             </div>
 
             <!-- Customization Controls -->
-            <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm mb-5">
-                <!-- Skin Tone -->
-                <div class="bg-white/70 p-3 rounded-2xl border border-pink-100">
-                    <div class="font-semibold text-purple-900 mb-2">สีผิว</div>
+            <div class="w-full grid grid-cols-1 gap-2.5 text-xs sm:text-sm mb-5">
+                <div class="bg-white/75 p-3 rounded-2xl border border-pink-100">
+                    <div class="font-semibold text-purple-900 mb-1.5">สีผิว</div>
                     <div class="flex gap-2.5 flex-wrap" id="opts-skin"></div>
                 </div>
-                <!-- Hair Color -->
-                <div class="bg-white/70 p-3 rounded-2xl border border-pink-100">
-                    <div class="font-semibold text-purple-900 mb-2">สีผม</div>
+                <div class="bg-white/75 p-3 rounded-2xl border border-pink-100">
+                    <div class="font-semibold text-purple-900 mb-1.5">สีผม</div>
                     <div class="flex gap-2.5 flex-wrap" id="opts-hairColor"></div>
                 </div>
-                <!-- Hair Style -->
-                <div class="bg-white/70 p-3 rounded-2xl border border-pink-100">
-                    <div class="font-semibold text-purple-900 mb-2">ทรงผม</div>
+                <div class="bg-white/75 p-3 rounded-2xl border border-pink-100">
+                    <div class="font-semibold text-purple-900 mb-1.5">ทรงผม</div>
                     <div class="flex gap-2 flex-wrap" id="opts-hairStyle"></div>
                 </div>
-                <!-- Outfit Color -->
-                <div class="bg-white/70 p-3 rounded-2xl border border-pink-100">
-                    <div class="font-semibold text-purple-900 mb-2">สีชุด</div>
+                <div class="bg-white/75 p-3 rounded-2xl border border-pink-100">
+                    <div class="font-semibold text-purple-900 mb-1.5">สีชุด</div>
                     <div class="flex gap-2.5 flex-wrap" id="opts-outfitColor"></div>
                 </div>
-                <!-- Accessory (Full Width) -->
-                <div class="bg-white/70 p-3 rounded-2xl border border-pink-100 sm:col-span-2">
-                    <div class="font-semibold text-purple-900 mb-2">ของตกแต่งน่ารักๆ</div>
+                <div class="bg-white/75 p-3 rounded-2xl border border-pink-100">
+                    <div class="font-semibold text-purple-900 mb-1.5">ของตกแต่งน่ารักๆ</div>
                     <div class="flex gap-2 flex-wrap" id="opts-accessory"></div>
                 </div>
             </div>
 
             <button onclick="enterNightScene()"
-                class="w-full max-w-md py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-500 to-amber-400 text-white font-bold text-base sm:text-lg shadow-xl shadow-purple-400/40 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
-                <span>ไปเคาต์ดาวน์ด้วยกันเลย! ✨</span>
+                class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-pink-500 to-amber-400 text-white font-bold text-base sm:text-lg shadow-xl shadow-purple-400/40 hover:scale-[1.02] active:scale-95 transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>เข้าสู่ฉากเคาต์ดาวน์ ✨</span>
             </button>
         </section>
 
     </div>
 
     <!-- ========================================================== -->
-    <!-- SCENE 5: OPEN NIGHT SKY COUNTDOWN & INTERACTIVE SCENE      -->
+    <!-- SCENE 4: LIVE SHARED STARRY NIGHT COUNTDOWN SCENE          -->
     <!-- ========================================================== -->
     <div id="night-scene" class="hidden fixed inset-0 z-10 flex-col justify-between overflow-hidden">
 
-        <!-- Top Bar: Thailand Time & Real-Time Countdown -->
+        <!-- Top Bar: Thailand Time, Live Status & Countdown -->
         <header class="relative z-20 w-full px-4 pt-4 pb-2 flex flex-col items-center">
             <div class="night-glass rounded-3xl px-5 py-3 w-full max-w-xl text-center">
                 <div class="flex items-center justify-between text-[11px] sm:text-xs text-pink-200 mb-1">
-                    <span><i class="fa-solid fa-location-dot mr-1"></i>เวลาประเทศไทย (ICT)</span>
+                    <span id="live-room-status" class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        <span>ห้อง: <b id="night-room-code">----</b></span>
+                    </span>
                     <span id="thailand-clock" class="font-mono font-semibold text-amber-200">--:--:--</span>
                 </div>
-                <div class="text-xs text-purple-200 mb-1">เคาดาวกับแฟน • นับถอยหลังสู่ปีใหม่ 2027</div>
+                <div class="text-xs text-purple-200 mb-1">เคาดาวกับแฟน • นับถอยหลังสู่ปีใหม่ 2027 (เวลาไทย)</div>
                 <div class="flex justify-center items-center gap-2 sm:gap-4 font-mono">
                     <div class="text-center">
                         <span id="cd-hours" class="text-2xl sm:text-3xl font-bold text-amber-300">00</span>
@@ -445,73 +463,88 @@
                 </div>
             </div>
 
-            <!-- Discreet Demo Midnight Trigger Button -->
-            <button onclick="triggerMidnightEvent()"
-                class="mt-2 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] text-amber-200 backdrop-blur-md transition cursor-pointer">
-                <i class="fa-solid fa-envelope-open-text mr-1"></i>ทดสอบฉากเที่ยงคืน (Demo)
-            </button>
+            <div class="flex items-center gap-2 mt-2">
+                <button onclick="copyRoomCode()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] text-pink-200 backdrop-blur-md transition cursor-pointer">
+                    <i class="fa-regular fa-copy mr-1"></i>คัดลอกรหัสห้อง
+                </button>
+                <button onclick="triggerMidnightSync()"
+                    class="px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-300/40 text-[11px] text-amber-200 backdrop-blur-md transition cursor-pointer">
+                    <i class="fa-solid fa-envelope-open-text mr-1"></i>ทดสอบฉากเที่ยงคืน (Demo)
+                </button>
+            </div>
         </header>
 
-        <!-- Glowing Moon in the Sky -->
+        <!-- Glowing Moon -->
         <div class="fixed top-20 right-8 sm:right-16 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-amber-100 to-yellow-200 shadow-[0_0_50px_15px_rgba(255,235,160,0.4)] pointer-events-none z-0"></div>
 
-        <!-- Middle Area: Characters Standing on Silhouetted Hills -->
+        <!-- Middle Area: Both Customized Characters Meeting Live -->
         <div class="relative flex-grow flex items-end justify-center w-full pb-28 sm:pb-32 overflow-hidden">
-            <!-- Silhouetted Grassy Hills SVG -->
+            <!-- Silhouetted Hills -->
             <svg viewBox="0 0 1440 320" class="absolute bottom-0 left-0 w-full h-44 sm:h-56 pointer-events-none z-0" preserveAspectRatio="none">
                 <path fill="#141835" d="M0,192L60,181.3C120,171,240,149,360,160C480,171,600,213,720,218.7C840,224,960,192,1080,176C1200,160,1320,160,1380,160L1440,160L1440,320L0,320Z"></path>
                 <path fill="#0b0e21" d="M0,224L80,213.3C160,203,320,181,480,192C640,203,800,245,960,250.7C1120,256,1280,224,1360,208L1440,192L1440,320L0,320Z"></path>
             </svg>
 
             <!-- Couple Stage -->
-            <div id="couple-stage" class="relative z-10 flex items-end justify-center gap-4 sm:gap-10 pose-idle mb-6 sm:mb-8">
-                <!-- Character 1 -->
+            <div id="couple-stage" class="relative z-10 flex items-end justify-center gap-6 sm:gap-14 pose-idle mb-6 sm:mb-8">
+                <!-- Player 1 -->
                 <div id="char1-wrap" class="avatar-wrapper flex flex-col items-center">
                     <div id="bubble-1" class="hidden"></div>
-                    <div id="stage-char1" class="w-28 h-36 sm:w-36 sm:h-44"></div>
-                    <span class="mt-1 px-3 py-0.5 rounded-full text-xs font-medium bg-pink-500/80 text-white backdrop-blur-sm shadow p1-name-display"></span>
+                    <span id="stage-name-1" class="mb-1 px-3 py-0.5 rounded-full text-xs font-medium bg-pink-500/85 text-white backdrop-blur-sm shadow">
+                        ฝั่ง 1
+                    </span>
+                    <div id="stage-char1" class="w-28 h-36 sm:w-36 sm:h-44 flex items-center justify-center">
+                        <div class="text-xs text-pink-200/90 text-center bg-black/30 rounded-2xl p-3 border border-white/15">
+                            รอฝั่ง 1 แต่งตัว...
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Character 2 -->
+                <!-- Player 2 -->
                 <div id="char2-wrap" class="avatar-wrapper flex flex-col items-center">
                     <div id="bubble-2" class="hidden"></div>
-                    <div id="stage-char2" class="w-28 h-36 sm:w-36 sm:h-44"></div>
-                    <span class="mt-1 px-3 py-0.5 rounded-full text-xs font-medium bg-purple-500/80 text-white backdrop-blur-sm shadow p2-name-display"></span>
+                    <span id="stage-name-2" class="mb-1 px-3 py-0.5 rounded-full text-xs font-medium bg-purple-500/85 text-white backdrop-blur-sm shadow">
+                        ฝั่ง 2
+                    </span>
+                    <div id="stage-char2" class="w-28 h-36 sm:w-36 sm:h-44 flex items-center justify-center">
+                        <div class="text-xs text-purple-200/90 text-center bg-black/30 rounded-2xl p-3 border border-white/15">
+                            รอแฟนแต่งตัวสักครู่น้า...
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Bottom Controls: Activities & Live Chat Bar -->
+        <!-- Bottom Controls: Shared Activities & Live Chat -->
         <footer class="relative z-20 w-full px-3 pb-4 flex flex-col items-center gap-2.5">
-            <!-- Activity / Pose Buttons -->
+            <!-- Shared Action Buttons -->
             <div class="flex gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-1 px-1">
-                <button onclick="setPose('holdhands', '🤝 จับมือกันไว้แน่นๆ นะ')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
-                    🤝 จับมือกัน
+                <button onclick="sendAction('holdhands')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
+                    🤝 จับมือ
                 </button>
-                <button onclick="setPose('hug', '🫂 กอดอุ่นๆ หน่อย')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
-                    🫂 กอดกัน
+                <button onclick="sendAction('hug')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
+                    🫂 กอด
                 </button>
-                <button onclick="setPose('wave', '🙌 เย้ๆ สวัสดีปีใหม่!')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
+                <button onclick="sendAction('wave')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
                     🙌 โบกมือ
                 </button>
-                <button onclick="setPose('sit', '🌟 นั่งดูดาวด้วยกัน')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
+                <button onclick="sendAction('sit')" class="shrink-0 px-3 py-1.5 rounded-full night-glass text-xs text-white hover:bg-pink-500/40 active:scale-95 transition cursor-pointer">
                     🌟 นั่งดูดาว
                 </button>
-                <button onclick="burstHearts()" class="shrink-0 px-3 py-1.5 rounded-full bg-pink-500/60 border border-pink-300/50 text-xs text-white hover:bg-pink-500 active:scale-95 transition cursor-pointer">
+                <button onclick="sendAction('hearts')" class="shrink-0 px-3 py-1.5 rounded-full bg-pink-500/60 border border-pink-300/50 text-xs text-white hover:bg-pink-500 active:scale-95 transition cursor-pointer">
                     💖 ส่งหัวใจ
                 </button>
-                <button onclick="launchFireworksBurst(6)" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/60 border border-amber-300/50 text-xs text-white hover:bg-amber-500 active:scale-95 transition cursor-pointer">
+                <button onclick="sendAction('fireworks')" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-500/60 border border-amber-300/50 text-xs text-white hover:bg-amber-500 active:scale-95 transition cursor-pointer">
                     🎆 จุดพลุ
                 </button>
             </div>
 
             <!-- Live In-Game Chat Bubble Bar -->
             <div class="w-full max-w-xl night-glass rounded-2xl p-2 flex items-center gap-2">
-                <button id="speaker-toggle" onclick="toggleSpeaker()" class="shrink-0 px-2.5 py-2 rounded-xl bg-pink-500/80 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-comment-dots"></i>
-                    <span id="speaker-name">ตัว1</span>
-                </button>
-                <input id="chat-input" type="text" maxlength="40" placeholder="พิมพ์ข้อความส่งให้กันในฉาก..."
+                <span id="my-chat-badge" class="shrink-0 px-2.5 py-2 rounded-xl bg-pink-500/80 text-white text-xs font-semibold">
+                    ฉัน
+                </span>
+                <input id="chat-input" type="text" maxlength="40" placeholder="พิมพ์ข้อความเด้งบนหัวตัวละคร..."
                     onkeydown="if(event.key==='Enter') sendChatMessage()"
                     class="flex-1 min-w-0 bg-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-gray-300 focus:outline-none focus:ring-1 focus:ring-pink-300">
                 <button onclick="sendChatMessage()" class="shrink-0 w-9 h-9 rounded-xl bg-gradient-to-r from-deepRose to-purple-500 text-white flex items-center justify-center active:scale-95 transition cursor-pointer">
@@ -539,7 +572,6 @@
                     <rect x="10" y="20" width="200" height="120" rx="14" fill="#fff0f5" stroke="#fb6f92" stroke-width="4"/>
                     <path d="M12,24 L110,95 L208,24" fill="#fbc2eb" stroke="#fb6f92" stroke-width="4" stroke-linejoin="round"/>
                     <path d="M12,136 L80,80 M208,136 L140,80" stroke="#f9a8d4" stroke-width="3"/>
-                    <!-- Wax Heart Seal -->
                     <circle cx="110" cy="88" r="18" fill="#fb6f92"/>
                     <text x="110" y="95" text-anchor="middle" font-size="18" fill="#fff">❤</text>
                 </svg>
@@ -549,66 +581,35 @@
             </button>
         </div>
 
-        <!-- Phase B: 5-Minute Writing Phase -->
-        <div id="phase-write" class="hidden w-full max-w-2xl pastel-card rounded-3xl p-5 sm:p-7 text-purple-900 my-auto">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-pink-200">
+        <!-- Phase B: 5-Minute Private Writing Phase -->
+        <div id="phase-write" class="hidden w-full max-w-md pastel-card rounded-3xl p-5 sm:p-7 text-purple-900 my-auto">
+            <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-pink-200">
                 <div>
-                    <h3 class="text-lg sm:text-xl font-bold font-cute text-deepRose">
-                        ✍️ เขียนจดหมายถึงกัน (เก็บเป็นความลับนะ!)
+                    <h3 class="text-lg font-bold font-cute text-deepRose">
+                        ✍️ เขียนจดหมายถึงแฟน
                     </h3>
-                    <p class="text-xs text-purple-700">ผลัดกันเขียนได้คนละฝั่ง กดปุ่มซ่อนเพื่อไม่ให้อีกคนแอบอ่าน</p>
+                    <p class="text-xs text-purple-700">แฟนจะยังอ่านไม่ได้จนกว่าจะสลับกัน!</p>
                 </div>
-                <div class="px-4 py-1.5 rounded-full bg-deepRose text-white font-mono font-bold text-base shadow self-start sm:self-center">
+                <div class="px-3.5 py-1 rounded-full bg-deepRose text-white font-mono font-bold text-sm shadow">
                     ⏳ <span id="write-timer">05:00</span>
                 </div>
             </div>
 
-            <!-- Tabs for Taking Turns on Same Device -->
-            <div class="grid grid-cols-2 gap-2 mb-4">
-                <button id="write-tab-1" onclick="switchWriteTab(1)" class="py-2.5 rounded-xl text-sm font-semibold bg-deepRose text-white shadow cursor-pointer">
-                    <span class="p1-name-display"></span> เขียนถึง <span class="p2-name-display"></span>
-                </button>
-                <button id="write-tab-2" onclick="switchWriteTab(2)" class="py-2.5 rounded-xl text-sm font-semibold bg-white/80 text-purple-700 border border-purple-200 cursor-pointer">
-                    <span class="p2-name-display"></span> เขียนถึง <span class="p1-name-display"></span>
-                </button>
-            </div>
+            <textarea id="my-letter-input" rows="6" placeholder="เขียนความในใจ ขอบคุณ หรือคำสัญญาที่อยากบอกแฟนในปี 2027..."
+                class="w-full p-4 rounded-2xl border-2 border-pink-200 bg-white text-purple-900 text-sm sm:text-base focus:outline-none focus:border-deepRose resize-none mb-3"></textarea>
 
-            <!-- Writer 1 Box -->
-            <div id="writer-box-1" class="mb-4">
-                <textarea id="letter-text-1" rows="6" placeholder="เขียนความในใจ ขอบคุณ หรือคำสัญญาที่อยากบอกแฟนในปี 2027..."
-                    class="w-full p-4 rounded-2xl border-2 border-pink-200 bg-white text-purple-900 text-sm sm:text-base focus:outline-none focus:border-deepRose resize-none"></textarea>
-                <div id="secret-mask-1" class="hidden h-40 rounded-2xl bg-pink-100 border-2 border-dashed border-deepRose flex flex-col items-center justify-center text-deepRose font-medium gap-2">
-                    <i class="fa-solid fa-lock text-2xl"></i>
-                    <span>ซ่อนข้อความไว้แล้ว ส่งมือถือให้แฟนเขียนต่อได้เลย!</span>
-                </div>
-                <button onclick="toggleSecretMask(1)" class="mt-2 px-4 py-1.5 rounded-full bg-pink-100 text-deepRose text-xs font-semibold hover:bg-pink-200 transition cursor-pointer">
-                    <i class="fa-solid fa-eye-slash mr-1"></i>ซ่อนข้อความ / เขียนเสร็จแล้ว
-                </button>
-            </div>
+            <div id="letter-status-msg" class="text-xs text-center text-purple-700 mb-3"></div>
 
-            <!-- Writer 2 Box -->
-            <div id="writer-box-2" class="hidden mb-4">
-                <textarea id="letter-text-2" rows="6" placeholder="เขียนความในใจ ขอบคุณ หรือคำสัญญาที่อยากบอกแฟนในปี 2027..."
-                    class="w-full p-4 rounded-2xl border-2 border-purple-200 bg-white text-purple-900 text-sm sm:text-base focus:outline-none focus:border-purple-500 resize-none"></textarea>
-                <div id="secret-mask-2" class="hidden h-40 rounded-2xl bg-purple-100 border-2 border-dashed border-purple-500 flex flex-col items-center justify-center text-purple-600 font-medium gap-2">
-                    <i class="fa-solid fa-lock text-2xl"></i>
-                    <span>ซ่อนข้อความไว้แล้ว พร้อมสลับจดหมายกันหรือยัง?</span>
-                </div>
-                <button onclick="toggleSecretMask(2)" class="mt-2 px-4 py-1.5 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold hover:bg-purple-200 transition cursor-pointer">
-                    <i class="fa-solid fa-eye-slash mr-1"></i>ซ่อนข้อความ / เขียนเสร็จแล้ว
-                </button>
-            </div>
-
-            <button onclick="startSwapAndReadPhase()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-deepRose to-purple-500 text-white font-bold text-base shadow-lg hover:scale-[1.01] active:scale-95 transition cursor-pointer">
-                <i class="fa-solid fa-right-left mr-2"></i>สลับจดหมายให้อ่านกันเลย!
+            <button id="submit-letter-btn" onclick="submitMyLetter()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-deepRose to-purple-500 text-white font-bold text-base shadow-lg hover:scale-[1.01] active:scale-95 transition cursor-pointer">
+                💌 ส่งจดหมาย (รอสลับกันอ่าน)
             </button>
         </div>
 
-        <!-- Phase C: Swap & 5-Minute Screenshot-Friendly Reading Phase -->
-        <div id="phase-read" class="hidden w-full max-w-3xl my-auto">
+        <!-- Phase C: Swap & 5-Minute Reading Phase -->
+        <div id="phase-read" class="hidden w-full max-w-lg my-auto">
             <div class="text-center mb-3">
                 <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full bg-white/90 text-purple-900 text-xs sm:text-sm font-semibold shadow mb-2">
-                    <span>📖 เวลาอ่านจดหมายของกันและกัน</span>
+                    <span>📖 จดหมายจากแฟนของคุณ</span>
                     <span class="font-mono text-deepRose font-bold">⏳ <span id="read-timer">05:00</span></span>
                 </div>
                 <p class="text-xs text-pink-200">
@@ -616,41 +617,17 @@
                 </p>
             </div>
 
-            <!-- Gorgeous Dual Letter Cards for Screenshots -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <!-- Letter from Char 1 to Char 2 -->
-                <div class="letter-paper rounded-3xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between border-b border-pink-200 pb-2 mb-3">
-                        <span class="font-bold font-cute text-deepRose text-sm">
-                            💌 จาก <span class="p1-name-display"></span>
-                        </span>
-                        <span class="text-xs text-purple-500">ถึง <span class="p2-name-display"></span></span>
-                    </div>
-                    <p id="read-letter-1" class="text-sm sm:text-base text-purple-900 whitespace-pre-wrap leading-relaxed min-h-[120px] flex-grow font-cute"></p>
-                    <div class="mt-3 pt-2 border-t border-pink-100 text-[11px] text-right text-pink-400">
-                        เคาดาวกับแฟน 2027 • With Love 💕
-                    </div>
+            <div class="letter-paper rounded-3xl p-6 flex flex-col mb-4">
+                <div class="flex items-center justify-between border-b border-pink-200 pb-2 mb-3">
+                    <span class="font-bold font-cute text-deepRose text-base">
+                        💌 จาก <span id="partner-letter-sender">แฟน</span>
+                    </span>
+                    <span class="text-xs text-purple-500">ถึง <span id="partner-letter-receiver">คุณ</span></span>
                 </div>
-
-                <!-- Letter from Char 2 to Char 1 -->
-                <div class="letter-paper rounded-3xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between border-b border-purple-200 pb-2 mb-3">
-                        <span class="font-bold font-cute text-purple-600 text-sm">
-                            💌 จาก <span class="p2-name-display"></span>
-                        </span>
-                        <span class="text-xs text-pink-500">ถึง <span class="p1-name-display"></span></span>
-                    </div>
-                    <p id="read-letter-2" class="text-sm sm:text-base text-purple-900 whitespace-pre-wrap leading-relaxed min-h-[120px] flex-grow font-cute"></p>
-                    <div class="mt-3 pt-2 border-t border-purple-100 text-[11px] text-right text-purple-400">
-                        เคาดาวกับแฟน 2027 • Forever Yours 💜
-                    </div>
+                <p id="partner-letter-content" class="text-base text-purple-900 whitespace-pre-wrap leading-relaxed min-h-[140px] flex-grow font-cute"></p>
+                <div class="mt-4 pt-2 border-t border-pink-100 text-[11px] text-right text-pink-400">
+                    เคาดาวกับแฟน 2027 • With Love 💕
                 </div>
-            </div>
-
-            <!-- Cute Memories Summary Badge from Quiz -->
-            <div class="bg-white/90 rounded-2xl px-4 py-2.5 text-center text-xs text-purple-800 mb-4 shadow">
-                🌟 ครบรอบ <b>10/12/2026</b> • ความทรงจำของ <b class="p1-name-display"></b> & <b class="p2-name-display"></b>
-                <span id="memory-place-badge" class="ml-1 text-deepRose font-medium"></span>
             </div>
 
             <div class="text-center">
@@ -667,7 +644,7 @@
                 เคาดาวกับแฟน • คำอวยพรปีใหม่ 2027
             </span>
             <h3 class="text-xl font-bold font-cute text-purple-900 mt-2 mb-4">
-                <span class="p1-name-display"></span> & <span class="p2-name-display"></span>
+                <span id="blessing-pair-names">เราสองคน</span>
             </h3>
             <div class="bg-white/85 rounded-2xl p-5 border-2 border-pink-200 shadow-inner mb-5 min-h-[110px] flex items-center justify-center">
                 <p id="blessing-text" class="text-base sm:text-lg font-cute font-semibold text-deepRose leading-relaxed"></p>
@@ -689,103 +666,282 @@
         แจ้งเตือน
     </div>
 
-    <script>
-        // ============================================================
-        // GLOBAL STATE
-        // ============================================================
+    <!-- ========================================================== -->
+    <!-- FIREBASE + REAL-TIME MULTIPLAYER LOGIC                     -->
+    <!-- ========================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Environment Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'countdown-couple-2027';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let roomUnsub = null;
+
+        // App State
         const state = {
-            name1: "เค้า",
-            name2: "เธอ",
+            role: 1, // 1 or 2
+            roomCode: '',
+            myName: '',
             quizIndex: 0,
-            answers: ["", "", "", "", ""],
-            anniversaryCorrect: false,
-            editingChar: 1,
-            speaker: 1,
-            midnightTriggered: false,
+            myAnswers: ["", "", "", "", ""],
+            myAvatar: { skin: "#ffe0bd", hairColor: "#4a3020", hairStyle: "short", outfitColor: "#fb6f92", accessory: "none" },
+            roomData: null,
+            lastActionTs: 0,
+            lastMsg1Ts: 0,
+            lastMsg2Ts: 0,
+            midnightOpened: false,
             writeTimerId: null,
             readTimerId: null,
-            blessingIndex: 0,
-            chars: {
-                1: { skin: "#ffe0bd", hairColor: "#4a3020", hairStyle: "short", outfitColor: "#fb6f92", accessory: "none" },
-                2: { skin: "#f5cba7", hairColor: "#2c1e16", hairStyle: "long", outfitColor: "#a29bfe", accessory: "bow" }
-            }
+            blessingIndex: 0
         };
 
-        // Cute Toast Helper (No alert()!)
+        // Toast Helper
         let toastTimer;
-        function showToast(msg) {
+        window.showToast = function(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.classList.remove('opacity-0', '-translate-y-4');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                t.classList.add('opacity-0', '-translate-y-4');
-            }, 2600);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0', '-translate-y-4'), 2600);
+        };
+
+        // Init Firebase Auth FIRST (Mandatory Rule)
+        async function initFirebase() {
+            const badge = document.getElementById('conn-badge');
+            try {
+                if (!firebaseConfig) {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>โหมดออฟไลน์ (ทดสอบคนเดียว)</span>`;
+                    return;
+                }
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                badge.className = "mb-4 px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 inline-flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500"></span><span>ออนไลน์พร้อมเชื่อมต่อแล้ว 💕</span>`;
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                badge.className = "mb-4 px-3 py-1 rounded-full text-xs font-medium bg-pink-100 text-deepRose inline-flex items-center gap-1.5";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-deepRose"></span><span>โหมดทดสอบ (ไม่พบการเชื่อมต่อ)</span>`;
+            }
         }
 
-        // Update all name placeholders
-        function syncNamesUI() {
-            document.querySelectorAll('.p1-name-display').forEach(el => el.innerText = state.name1);
-            document.querySelectorAll('.p2-name-display').forEach(el => el.innerText = state.name2);
-            document.getElementById('label-char1').innerText = state.name1;
-            document.getElementById('label-char2').innerText = state.name2;
-            document.getElementById('speaker-name').innerText = state.speaker === 1 ? state.name1 : state.name2;
+        function getRoomDocRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'coupleRooms', code);
         }
 
-        // Switch Pastel Scenes
+        // Scene Navigation
         function showScene(id) {
             document.querySelectorAll('#pastel-app .scene').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
         }
 
-        // ============================================================
-        // PASTEL BACKGROUND FLOATING HEARTS
-        // ============================================================
-        function initPastelBg() {
-            const layer = document.getElementById('pastel-bg-layer');
-            const emojis = ['💕', '✨', '💖', '🌸', '💗', '⭐', '💜'];
-            for (let i = 0; i < 18; i++) {
-                const el = document.createElement('div');
-                el.className = 'floating-deco';
-                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-                el.style.left = `${Math.random() * 96}%`;
-                el.style.fontSize = `${14 + Math.random() * 18}px`;
-                el.style.animationDuration = `${8 + Math.random() * 10}s`;
-                el.style.animationDelay = `${Math.random() * 8}s`;
-                layer.appendChild(el);
+        // Role Selection
+        window.selectRole = function(num) {
+            state.role = num;
+            document.getElementById('role-btn-1').className = num === 1
+                ? "py-3 px-3 rounded-2xl border-2 border-deepRose bg-pink-100 text-deepRose text-3xl flex items-center justify-center transition cursor-pointer"
+                : "py-3 px-3 rounded-2xl border-2 border-purple-200 bg-white/80 text-purple-700 text-3xl flex items-center justify-center transition cursor-pointer";
+            document.getElementById('role-btn-2').className = num === 2
+                ? "py-3 px-3 rounded-2xl border-2 border-purple-600 bg-purple-100 text-purple-700 text-3xl flex items-center justify-center transition cursor-pointer"
+                : "py-3 px-3 rounded-2xl border-2 border-purple-200 bg-white/80 text-purple-700 text-3xl flex items-center justify-center transition cursor-pointer";
+            state.myAvatar.outfitColor = num === 1 ? "#fb6f92" : "#a29bfe";
+        };
+
+        // Generate 6-char room code
+        function genCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let out = "";
+            for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        // Create New Room
+        window.createNewRoom = async function() {
+            const code = genCode();
+            state.roomCode = code;
+            document.getElementById('display-room-code').innerText = code;
+            document.getElementById('night-room-code').innerText = code;
+            document.getElementById('my-role-label').innerText = state.role === 1 ? "เรา / เค้า (ฝั่ง 1)" : "แฟน (ฝั่ง 2)";
+
+            if (db && currentUser) {
+                try {
+                    const ref = getRoomDocRef(code);
+                    await setDoc(ref, {
+                        createdAt: Date.now(),
+                        action: { type: 'idle', ts: 0 },
+                        midnightTriggered: false,
+                        p1: null,
+                        p2: null,
+                        msg1: null,
+                        msg2: null,
+                        letter1: null,
+                        letter2: null
+                    });
+                    subscribeRoom(code);
+                } catch (e) {
+                    console.error(e);
+                    window.showToast("สร้างห้องไม่สำเร็จ ลองใหม่อีกครั้งนะ");
+                    return;
+                }
+            }
+            window.showToast(`สร้างห้อง ${code} แล้ว! ส่งให้แฟนเลย 💕`);
+            showScene('scene-name');
+        };
+
+        // Join Existing Room
+        window.joinExistingRoom = async function() {
+            const code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (code.length < 4) {
+                window.showToast("กรอกรหัสห้องให้ครบก่อนน้า");
+                return;
+            }
+            state.roomCode = code;
+            document.getElementById('display-room-code').innerText = code;
+            document.getElementById('night-room-code').innerText = code;
+            document.getElementById('my-role-label').innerText = state.role === 1 ? "เรา / เค้า (ฝั่ง 1)" : "แฟน (ฝั่ง 2)";
+
+            if (db && currentUser) {
+                try {
+                    const ref = getRoomDocRef(code);
+                    const snap = await getDoc(ref);
+                    if (!snap.exists()) {
+                        window.showToast("ไม่พบรหัสห้องนี้ ลองเช็คตัวอักษรอีกทีนะ");
+                        return;
+                    }
+                    subscribeRoom(code);
+                } catch (e) {
+                    console.error(e);
+                    window.showToast("เข้าห้องไม่สำเร็จ ลองใหม่อีกครั้งนะ");
+                    return;
+                }
+            }
+            window.showToast(`เข้าห้อง ${code} สำเร็จแล้ว! ✨`);
+            showScene('scene-name');
+        };
+
+        // Copy Room Code
+        window.copyRoomCode = function() {
+            const text = state.roomCode || "";
+            if (!text) return;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            window.showToast(`คัดลอกรหัสห้อง ${text} แล้ว! ส่งให้แฟนได้เลย 💌`);
+        };
+
+        // Real-time Room Listener
+        function subscribeRoom(code) {
+            if (roomUnsub) roomUnsub();
+            const ref = getRoomDocRef(code);
+            roomUnsub = onSnapshot(ref, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+                state.roomData = data;
+                syncRoomToUI(data);
+            }, (err) => {
+                console.error("Snapshot error:", err);
+            });
+        }
+
+        // Sync Firestore Room Data to UI
+        function syncRoomToUI(data) {
+            const pKey = state.role === 1 ? 'p2' : 'p1';
+            const partner = data[pKey];
+            const partnerStatus = document.getElementById('partner-lobby-status');
+            if (partner && partner.name) {
+                partnerStatus.innerHTML = `✨ แฟน (<b class="text-deepRose">${partner.name}</b>) เข้าห้องมาแล้ว!`;
+            } else {
+                partnerStatus.innerText = "รอแฟนเข้าห้องอยู่...";
+            }
+
+            // Update live night scene avatars & names
+            if (data.p1) {
+                document.getElementById('stage-name-1').innerText = data.p1.name || 'ฝั่ง 1';
+                if (data.p1.avatarReady && data.p1.avatar) {
+                    document.getElementById('stage-char1').innerHTML = buildAvatarSVG(data.p1.avatar);
+                }
+            }
+            if (data.p2) {
+                document.getElementById('stage-name-2').innerText = data.p2.name || 'ฝั่ง 2';
+                if (data.p2.avatarReady && data.p2.avatar) {
+                    document.getElementById('stage-char2').innerHTML = buildAvatarSVG(data.p2.avatar);
+                }
+            }
+
+            // Both online indicator
+            const statusEl = document.getElementById('live-room-status');
+            if (data.p1?.avatarReady && data.p2?.avatarReady) {
+                statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-400"></span><span>ออนไลน์พร้อมกันแล้ว 💕 (${state.roomCode})</span>`;
+            }
+
+            // Shared Actions
+            if (data.action && data.action.ts > state.lastActionTs) {
+                state.lastActionTs = data.action.ts;
+                playLocalAction(data.action.type);
+            }
+
+            // Live Speech Bubbles
+            if (data.msg1 && data.msg1.ts > state.lastMsg1Ts) {
+                state.lastMsg1Ts = data.msg1.ts;
+                showSpeechBubble(1, data.msg1.text);
+            }
+            if (data.msg2 && data.msg2.ts > state.lastMsg2Ts) {
+                state.lastMsg2Ts = data.msg2.ts;
+                showSpeechBubble(2, data.msg2.text);
+            }
+
+            // Midnight Sync
+            if (data.midnightTriggered && !state.midnightOpened) {
+                openMidnightModal();
+            }
+
+            // Check if both letters submitted
+            if (data.letter1 && data.letter2 && !document.getElementById('phase-write').classList.contains('hidden')) {
+                showSwappedLetters(data);
             }
         }
 
-        // ============================================================
-        // SCENES 1 & 2: NAME INPUTS
-        // ============================================================
-        function goScene2() {
-            const val = document.getElementById('input-name1').value.trim();
+        // Submit OWN Name
+        window.submitMyName = async function() {
+            const val = document.getElementById('input-my-name').value.trim();
             if (!val) {
-                showToast("พิมพ์ชื่อก่อนไปต่อน้า 💕");
+                window.showToast("พิมพ์ชื่อของตัวเองก่อนน้า 💕");
                 return;
             }
-            state.name1 = val;
-            syncNamesUI();
-            showScene('scene-2');
-        }
+            state.myName = val;
+            document.getElementById('avatar-owner-name').innerText = val;
+            document.getElementById('my-avatar-label').innerText = val;
+            document.getElementById('my-chat-badge').innerText = val;
 
-        function startQuiz() {
-            const val = document.getElementById('input-name2').value.trim();
-            if (!val) {
-                showToast("พิมพ์ชื่อแฟนด้วยน้า 🥰");
-                return;
+            if (db && currentUser && state.roomCode) {
+                const field = state.role === 1 ? 'p1' : 'p2';
+                await updateDoc(getRoomDocRef(state.roomCode), {
+                    [field]: { name: val, avatarReady: false, avatar: state.myAvatar, answers: [] }
+                });
             }
-            state.name2 = val;
-            syncNamesUI();
             state.quizIndex = 0;
             renderQuiz();
-            showScene('scene-3');
-        }
+            showScene('scene-quiz');
+        };
 
-        // ============================================================
-        // SCENE 3: 5-QUESTION QUIZ
-        // ============================================================
+        // 5-Question Quiz
         const quizData = [
             { emoji: "💘", q: "เจอกับแฟนได้ยังไง?", type: "text", placeholder: "เล่าสั้นๆ น่ารักๆ ให้ฟังหน่อย..." },
             { emoji: "📝", q: "รีวิวแฟนสั้นๆ", type: "text", placeholder: "เช่น น่ารัก ดื้อนิดๆ แต่อยู่ด้วยแล้วสบายใจ..." },
@@ -811,80 +967,65 @@
                 choiceArea.classList.add('hidden');
                 const input = document.getElementById('quiz-text-input');
                 input.placeholder = item.placeholder;
-                input.value = state.answers[state.quizIndex] || "";
+                input.value = state.myAnswers[state.quizIndex] || "";
             } else {
                 textArea.classList.add('hidden');
                 choiceArea.classList.remove('hidden');
-                document.querySelectorAll('.choice-btn').forEach(btn => {
-                    btn.className = "choice-btn py-3.5 px-3 rounded-2xl border-2 border-purple-200 bg-white/90 text-purple-900 font-semibold text-base hover:border-deepRose hover:bg-pink-50 active:scale-95 transition cursor-pointer";
-                });
             }
 
             nextBtn.innerHTML = state.quizIndex === 4
-                ? `<span>ไปแต่งตัวละครกันเลย!</span> <i class="fa-solid fa-sparkles"></i>`
+                ? `<span>ไปแต่งตัวละครของฉัน!</span> <i class="fa-solid fa-sparkles"></i>`
                 : `<span>ข้อต่อไป</span> <i class="fa-solid fa-arrow-right"></i>`;
         }
 
-        function selectAnniversary(dateStr, btnEl) {
+        window.selectAnniversary = function(dateStr, btnEl) {
             const fb = document.getElementById('quiz-feedback');
             fb.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-pink-100', 'text-deepRose');
-
             document.querySelectorAll('.choice-btn').forEach(btn => {
                 btn.classList.remove('border-green-500', 'bg-green-100', 'border-deepRose', 'bg-pink-100');
             });
-
             if (dateStr === '10/12/2026') {
-                state.anniversaryCorrect = true;
-                state.answers[3] = dateStr;
+                state.myAnswers[3] = dateStr;
                 btnEl.classList.add('border-green-500', 'bg-green-100');
                 fb.classList.add('bg-green-100', 'text-green-700');
                 fb.innerText = "🎉 เก่งมากกก! จำได้แม่นเลย วันที่ 10/12/2026 💕";
                 burstHearts();
             } else {
-                state.anniversaryCorrect = false;
                 btnEl.classList.add('border-deepRose', 'bg-pink-100');
                 fb.classList.add('bg-pink-100', 'text-deepRose');
                 fb.innerText = "งื้ออ ยังไม่ใช่แน้วว ลองนึกอีกทีน้า 🥺";
             }
-        }
+        };
 
-        function prevQuiz() {
-            if (state.quizIndex === 0) {
-                showScene('scene-2');
-            } else {
-                state.quizIndex--;
-                renderQuiz();
-            }
-        }
+        window.prevQuiz = function() {
+            if (state.quizIndex === 0) showScene('scene-name');
+            else { state.quizIndex--; renderQuiz(); }
+        };
 
-        function nextQuiz() {
+        window.nextQuiz = async function() {
             const item = quizData[state.quizIndex];
             if (item.type === 'text') {
                 const val = document.getElementById('quiz-text-input').value.trim();
-                if (!val) {
-                    showToast("พิมพ์คำตอบก่อนน้า 💌");
-                    return;
-                }
-                state.answers[state.quizIndex] = val;
-            } else {
-                if (!state.answers[3]) {
-                    showToast("เลือกวันครบรอบที่ถูกต้องก่อนน้า 🥰");
-                    return;
-                }
+                if (!val) { window.showToast("พิมพ์คำตอบก่อนน้า 💌"); return; }
+                state.myAnswers[state.quizIndex] = val;
+            } else if (!state.myAnswers[3]) {
+                window.showToast("เลือกวันครบรอบที่ถูกต้องก่อนน้า 🥰"); return;
             }
 
             if (state.quizIndex < 4) {
                 state.quizIndex++;
                 renderQuiz();
             } else {
+                if (db && currentUser && state.roomCode) {
+                    const field = state.role === 1 ? 'p1.answers' : 'p2.answers';
+                    await updateDoc(getRoomDocRef(state.roomCode), { [field]: state.myAnswers });
+                }
                 initAvatarBuilder();
-                showScene('scene-4');
+                showScene('scene-avatar');
             }
-        }
+        };
 
-        // ============================================================
-        // SCENE 4: SVG AVATAR CUSTOMIZATION
-        // ============================================================
+        // SVG Avatar Builder (ONLY own avatar)
         const avatarOptions = {
             skin: ['#ffe0bd', '#f5cba7', '#e0ac69', '#c68642', '#8d5524'],
             hairColor: ['#2c1e16', '#4a3020', '#8d5524', '#d4a373', '#fb6f92', '#6c5ce7'],
@@ -906,8 +1047,7 @@
         };
 
         function buildAvatarSVG(c) {
-            let hairBack = '';
-            let hairFront = '';
+            let hairBack = '', hairFront = '';
             if (c.hairStyle === 'long') {
                 hairBack = `<rect x="22" y="25" width="76" height="72" rx="28" fill="${c.hairColor}"/>`;
                 hairFront = `<path d="M26,48 Q60,12 94,48 Q84,30 60,34 Q36,30 26,48 Z" fill="${c.hairColor}"/>`;
@@ -919,73 +1059,42 @@
             } else {
                 hairFront = `<path d="M25,52 Q24,18 60,18 Q96,18 95,52 Q82,34 60,36 Q38,34 25,52 Z" fill="${c.hairColor}"/>`;
             }
-
             let acc = '';
             if (c.accessory === 'glasses') {
-                acc = `<circle cx="45" cy="56" r="8" fill="none" stroke="#2d3436" stroke-width="2.5"/>
-                       <circle cx="75" cy="56" r="8" fill="none" stroke="#2d3436" stroke-width="2.5"/>
-                       <line x1="53" y1="56" x2="67" y2="56" stroke="#2d3436" stroke-width="2.5"/>`;
+                acc = `<circle cx="45" cy="56" r="8" fill="none" stroke="#2d3436" stroke-width="2.5"/><circle cx="75" cy="56" r="8" fill="none" stroke="#2d3436" stroke-width="2.5"/><line x1="53" y1="56" x2="67" y2="56" stroke="#2d3436" stroke-width="2.5"/>`;
             } else if (c.accessory === 'cat') {
-                acc = `<polygon points="28,32 34,8 50,24" fill="${c.hairColor}"/>
-                       <polygon points="92,32 86,8 70,24" fill="${c.hairColor}"/>
-                       <polygon points="33,28 36,14 45,23" fill="#ff8fab"/>
-                       <polygon points="87,28 84,14 75,23" fill="#ff8fab"/>`;
+                acc = `<polygon points="28,32 34,8 50,24" fill="${c.hairColor}"/><polygon points="92,32 86,8 70,24" fill="${c.hairColor}"/><polygon points="33,28 36,14 45,23" fill="#ff8fab"/><polygon points="87,28 84,14 75,23" fill="#ff8fab"/>`;
             } else if (c.accessory === 'bow') {
-                acc = `<path d="M60,20 C42,6 34,26 52,24 C34,22 42,40 60,26 C78,40 86,22 68,24 C86,26 78,6 60,20 Z" fill="#ff4d6d"/>
-                       <circle cx="60" cy="23" r="4.5" fill="#fff0f3"/>`;
+                acc = `<path d="M60,20 C42,6 34,26 52,24 C34,22 42,40 60,26 C78,40 86,22 68,24 C86,26 78,6 60,20 Z" fill="#ff4d6d"/><circle cx="60" cy="23" r="4.5" fill="#fff0f3"/>`;
             } else if (c.accessory === 'crown') {
                 acc = `<polygon points="40,26 44,6 54,18 60,2 66,18 76,6 80,26" fill="#ffd700" stroke="#e6a100" stroke-width="1.5"/>`;
             } else if (c.accessory === 'scarf') {
-                acc = `<rect x="34" y="84" width="52" height="12" rx="6" fill="#ff4d6d"/>
-                       <rect x="66" y="90" width="12" height="24" rx="4" fill="#ff758f"/>`;
+                acc = `<rect x="34" y="84" width="52" height="12" rx="6" fill="#ff4d6d"/><rect x="66" y="90" width="12" height="24" rx="4" fill="#ff758f"/>`;
             }
-
             return `<svg viewBox="0 0 120 155" class="w-full h-full drop-shadow-md">
                 ${hairBack}
-                <!-- Body / Outfit -->
                 <path d="M32,140 L34,100 Q60,86 86,100 L88,140 Z" fill="${c.outfitColor}"/>
-                <!-- Arms -->
                 <rect x="22" y="102" width="14" height="32" rx="7" fill="${c.outfitColor}"/>
                 <rect x="84" y="102" width="14" height="32" rx="7" fill="${c.outfitColor}"/>
-                <!-- Head -->
                 <circle cx="60" cy="56" r="32" fill="${c.skin}"/>
-                <!-- Blush -->
                 <ellipse cx="40" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="0.55"/>
                 <ellipse cx="80" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="0.55"/>
-                <!-- Cute Eyes -->
                 <circle cx="46" cy="56" r="4.5" fill="#2c1e16"/>
                 <circle cx="74" cy="56" r="4.5" fill="#2c1e16"/>
                 <circle cx="47.5" cy="54.5" r="1.5" fill="#fff"/>
                 <circle cx="75.5" cy="54.5" r="1.5" fill="#fff"/>
-                <!-- Happy Smile -->
                 <path d="M53,66 Q60,72 67,66" fill="none" stroke="#6c3434" stroke-width="2.5" stroke-linecap="round"/>
-                ${hairFront}
-                ${acc}
+                ${hairFront}${acc}
             </svg>`;
         }
 
-        function renderAvatarPreviews() {
-            document.getElementById('preview-char1').innerHTML = buildAvatarSVG(state.chars[1]);
-            document.getElementById('preview-char2').innerHTML = buildAvatarSVG(state.chars[2]);
-            document.getElementById('stage-char1').innerHTML = buildAvatarSVG(state.chars[1]);
-            document.getElementById('stage-char2').innerHTML = buildAvatarSVG(state.chars[2]);
-        }
-
-        function selectCharToEdit(num) {
-            state.editingChar = num;
-            document.getElementById('edit-btn-1').className = num === 1
-                ? "py-2 rounded-xl text-sm font-semibold transition bg-gradient-to-r from-deepRose to-pink-400 text-white shadow cursor-pointer"
-                : "py-2 rounded-xl text-sm font-semibold transition text-purple-700 hover:bg-white/70 cursor-pointer";
-            document.getElementById('edit-btn-2').className = num === 2
-                ? "py-2 rounded-xl text-sm font-semibold transition bg-gradient-to-r from-purple-500 to-indigo-400 text-white shadow cursor-pointer"
-                : "py-2 rounded-xl text-sm font-semibold transition text-purple-700 hover:bg-white/70 cursor-pointer";
+        function initAvatarBuilder() {
+            document.getElementById('my-avatar-preview').innerHTML = buildAvatarSVG(state.myAvatar);
             renderAvatarControls();
         }
 
         function renderAvatarControls() {
-            const c = state.chars[state.editingChar];
-
-            // Color swatches helper
+            const c = state.myAvatar;
             const renderSwatches = (elId, key, colors) => {
                 const container = document.getElementById(elId);
                 container.innerHTML = '';
@@ -993,11 +1102,10 @@
                     const btn = document.createElement('button');
                     btn.className = `w-7 h-7 rounded-full border-2 cursor-pointer transition hover:scale-110 ${c[key] === color ? 'border-purple-900 scale-110 shadow' : 'border-white'}`;
                     btn.style.background = color;
-                    btn.onclick = () => { c[key] = color; renderAvatarPreviews(); renderAvatarControls(); };
+                    btn.onclick = () => { c[key] = color; initAvatarBuilder(); };
                     container.appendChild(btn);
                 });
             };
-
             const renderPills = (elId, key, items) => {
                 const container = document.getElementById(elId);
                 container.innerHTML = '';
@@ -1006,11 +1114,10 @@
                     const btn = document.createElement('button');
                     btn.className = `px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition ${active ? 'bg-deepRose text-white shadow' : 'bg-white text-purple-800 border border-pink-200 hover:bg-pink-50'}`;
                     btn.innerText = item.label;
-                    btn.onclick = () => { c[key] = item.id; renderAvatarPreviews(); renderAvatarControls(); };
+                    btn.onclick = () => { c[key] = item.id; initAvatarBuilder(); };
                     container.appendChild(btn);
                 });
             };
-
             renderSwatches('opts-skin', 'skin', avatarOptions.skin);
             renderSwatches('opts-hairColor', 'hairColor', avatarOptions.hairColor);
             renderSwatches('opts-outfitColor', 'outfitColor', avatarOptions.outfitColor);
@@ -1018,15 +1125,15 @@
             renderPills('opts-accessory', 'accessory', avatarOptions.accessory);
         }
 
-        function initAvatarBuilder() {
-            renderAvatarPreviews();
-            selectCharToEdit(1);
-        }
-
-        // ============================================================
-        // SCENE 5: NIGHT SKY COUNTDOWN & ACTIVITIES
-        // ============================================================
-        function enterNightScene() {
+        // Enter Shared Starry Night Scene
+        window.enterNightScene = async function() {
+            if (db && currentUser && state.roomCode) {
+                const prefix = state.role === 1 ? 'p1' : 'p2';
+                await updateDoc(getRoomDocRef(state.roomCode), {
+                    [`${prefix}.avatar`]: state.myAvatar,
+                    [`${prefix}.avatarReady`]: true
+                });
+            }
             document.body.classList.remove('theme-pastel');
             document.body.classList.add('theme-night');
             document.getElementById('pastel-bg-layer').classList.add('hidden');
@@ -1035,21 +1142,32 @@
             document.getElementById('night-scene').classList.remove('hidden');
             document.getElementById('night-scene').classList.add('flex');
 
-            if (state.answers[4]) {
-                document.getElementById('memory-place-badge').innerText = `• ทริปที่อยากไปด้วยกัน: ${state.answers[4]}`;
-            }
+            // Immediately render own avatar
+            const myCharEl = document.getElementById(state.role === 1 ? 'stage-char1' : 'stage-char2');
+            const myNameEl = document.getElementById(state.role === 1 ? 'stage-name-1' : 'stage-name-2');
+            myCharEl.innerHTML = buildAvatarSVG(state.myAvatar);
+            myNameEl.innerText = state.myName;
 
-            syncNamesUI();
-            renderAvatarPreviews();
             resizeNightCanvas();
             startThailandClock();
-        }
+        };
 
-        function setPose(pose, msg) {
+        // Shared Actions
+        window.sendAction = async function(type) {
+            playLocalAction(type);
+            if (db && currentUser && state.roomCode) {
+                await updateDoc(getRoomDocRef(state.roomCode), {
+                    action: { type, ts: Date.now() }
+                });
+            }
+        };
+
+        function playLocalAction(type) {
             const stage = document.getElementById('couple-stage');
-            stage.className = `relative z-10 flex items-end justify-center gap-4 sm:gap-10 mb-6 sm:mb-8 pose-${pose}`;
-            showSpeechBubble(1, msg);
-            if (pose === 'hug' || pose === 'holdhands') burstHearts();
+            if (type === 'hearts') { burstHearts(); return; }
+            if (type === 'fireworks') { launchFireworksBurst(6); return; }
+            stage.className = `relative z-10 flex items-end justify-center gap-6 sm:gap-14 mb-6 sm:mb-8 pose-${type}`;
+            if (type === 'hug' || type === 'holdhands') burstHearts();
         }
 
         function burstHearts() {
@@ -1067,58 +1185,47 @@
             }
         }
 
-        function toggleSpeaker() {
-            state.speaker = state.speaker === 1 ? 2 : 1;
-            const btn = document.getElementById('speaker-toggle');
-            btn.className = state.speaker === 1
-                ? "shrink-0 px-2.5 py-2 rounded-xl bg-pink-500/80 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                : "shrink-0 px-2.5 py-2 rounded-xl bg-purple-500/80 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer";
-            document.getElementById('speaker-name').innerText = state.speaker === 1 ? state.name1 : state.name2;
-        }
-
+        // Live Speech Bubble Chat
         let bubbleTimers = { 1: null, 2: null };
         function showSpeechBubble(charNum, text) {
             const b = document.getElementById(`bubble-${charNum}`);
             b.className = 'speech-bubble';
             b.innerText = text;
             clearTimeout(bubbleTimers[charNum]);
-            bubbleTimers[charNum] = setTimeout(() => {
-                b.className = 'hidden';
-            }, 5000);
+            bubbleTimers[charNum] = setTimeout(() => { b.className = 'hidden'; }, 5500);
         }
 
-        function sendChatMessage() {
+        window.sendChatMessage = async function() {
             const input = document.getElementById('chat-input');
             const msg = input.value.trim();
             if (!msg) return;
-            showSpeechBubble(state.speaker, msg);
             input.value = '';
-        }
+            showSpeechBubble(state.role, msg);
+            if (db && currentUser && state.roomCode) {
+                const field = state.role === 1 ? 'msg1' : 'msg2';
+                await updateDoc(getRoomDocRef(state.roomCode), {
+                    [field]: { text: msg, ts: Date.now() }
+                });
+            }
+        };
 
-        // Real-Time Thailand Clock (UTC+7) & Countdown to Jan 1, 2027 00:00:00
+        // Thailand Clock & Countdown
         function startThailandClock() {
             const targetUTC = Date.UTC(2026, 11, 31, 17, 0, 0); // 2027-01-01 00:00:00 +07:00
             function tick() {
                 const now = new Date();
-                // Format Thailand Time
-                const thTime = now.toLocaleTimeString('th-TH', { timeZone: 'Asia/Bangkok', hour12: false });
-                document.getElementById('thailand-clock').innerText = thTime;
-
+                document.getElementById('thailand-clock').innerText = now.toLocaleTimeString('th-TH', { timeZone: 'Asia/Bangkok', hour12: false });
                 const diff = targetUTC - now.getTime();
                 if (diff <= 0) {
                     document.getElementById('cd-hours').innerText = "00";
                     document.getElementById('cd-mins').innerText = "00";
                     document.getElementById('cd-secs').innerText = "00";
-                    if (!state.midnightTriggered) {
-                        triggerMidnightEvent();
-                    }
+                    if (!state.midnightOpened) window.triggerMidnightSync();
                     return;
                 }
-
                 const h = Math.floor(diff / (1000 * 60 * 60));
                 const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
                 const s = Math.floor((diff % (1000 * 60)) / 1000);
-
                 document.getElementById('cd-hours').innerText = String(h).padStart(2, '0');
                 document.getElementById('cd-mins').innerText = String(m).padStart(2, '0');
                 document.getElementById('cd-secs').innerText = String(s).padStart(2, '0');
@@ -1127,32 +1234,30 @@
             setInterval(tick, 1000);
         }
 
-        // ============================================================
-        // MIDNIGHT EVENT: ENVELOPE -> WRITE -> SWAP -> BLESSINGS
-        // ============================================================
-        function triggerMidnightEvent() {
-            state.midnightTriggered = true;
+        // Midnight Sync
+        window.triggerMidnightSync = async function() {
+            openMidnightModal();
+            if (db && currentUser && state.roomCode) {
+                await updateDoc(getRoomDocRef(state.roomCode), { midnightTriggered: true });
+            }
+        };
+
+        function openMidnightModal() {
+            state.midnightOpened = true;
             launchFireworksBurst(10);
             const modal = document.getElementById('midnight-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            document.getElementById('phase-envelope').classList.remove('hidden');
-            document.getElementById('phase-write').classList.add('hidden');
-            document.getElementById('phase-read').classList.add('hidden');
-            document.getElementById('phase-blessings').classList.add('hidden');
         }
 
         function formatTimer(sec) {
-            const m = Math.floor(sec / 60);
-            const s = sec % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
         }
 
-        function openWritingPhase() {
+        window.openWritingPhase = function() {
             document.getElementById('phase-envelope').classList.add('hidden');
             document.getElementById('phase-write').classList.remove('hidden');
-
-            let remain = 300; // 5 minutes
+            let remain = 300;
             document.getElementById('write-timer').innerText = formatTimer(remain);
             clearInterval(state.writeTimerId);
             state.writeTimerId = setInterval(() => {
@@ -1160,42 +1265,39 @@
                 document.getElementById('write-timer').innerText = formatTimer(Math.max(0, remain));
                 if (remain <= 0) {
                     clearInterval(state.writeTimerId);
-                    startSwapAndReadPhase();
+                    showSwappedLetters(state.roomData);
                 }
             }, 1000);
-        }
+        };
 
-        function switchWriteTab(num) {
-            document.getElementById('writer-box-1').classList.toggle('hidden', num !== 1);
-            document.getElementById('writer-box-2').classList.toggle('hidden', num !== 2);
-            document.getElementById('write-tab-1').className = num === 1
-                ? "py-2.5 rounded-xl text-sm font-semibold bg-deepRose text-white shadow cursor-pointer"
-                : "py-2.5 rounded-xl text-sm font-semibold bg-white/80 text-purple-700 border border-purple-200 cursor-pointer";
-            document.getElementById('write-tab-2').className = num === 2
-                ? "py-2.5 rounded-xl text-sm font-semibold bg-purple-600 text-white shadow cursor-pointer"
-                : "py-2.5 rounded-xl text-sm font-semibold bg-white/80 text-purple-700 border border-purple-200 cursor-pointer";
-        }
+        window.submitMyLetter = async function() {
+            const txt = document.getElementById('my-letter-input').value.trim() || "ขอบคุณที่อยู่ข้างกันเสมอนะ รักเธอมากๆ เลย 💕";
+            document.getElementById('submit-letter-btn').disabled = true;
+            document.getElementById('submit-letter-btn').innerText = "ส่งจดหมายแล้ว! กำลังรอแฟนส่ง...";
+            document.getElementById('letter-status-msg').innerText = "💌 ระบบจะสลับจดหมายให้อ่านพร้อมกันทันทีที่แฟนส่งเสร็จ หรือเมื่อหมดเวลา 5 นาที";
 
-        function toggleSecretMask(num) {
-            const ta = document.getElementById(`letter-text-${num}`);
-            const mask = document.getElementById(`secret-mask-${num}`);
-            ta.classList.toggle('hidden');
-            mask.classList.toggle('hidden');
-        }
+            if (db && currentUser && state.roomCode) {
+                const field = state.role === 1 ? 'letter1' : 'letter2';
+                await updateDoc(getRoomDocRef(state.roomCode), { [field]: txt });
+            } else {
+                // Offline fallback
+                showSwappedLetters({ letter1: txt, letter2: "สวัสดีปีใหม่ 2027 ขอให้เราจับมือกันไปนานๆ นะ 🥰" });
+            }
+        };
 
-        function startSwapAndReadPhase() {
+        function showSwappedLetters(data) {
             clearInterval(state.writeTimerId);
             document.getElementById('phase-write').classList.add('hidden');
             document.getElementById('phase-read').classList.remove('hidden');
 
-            const l1 = document.getElementById('letter-text-1').value.trim() || "ขอบคุณที่อยู่ข้างกันเสมอนะ รักเธอมากๆ เลย 💕";
-            const l2 = document.getElementById('letter-text-2').value.trim() || "สวัสดีปีใหม่ 2027 ขอให้เราจับมือกันไปนานๆ นะ 🥰";
+            const partnerLetter = state.role === 1 ? (data?.letter2 || "สวัสดีปีใหม่ 2027 💕") : (data?.letter1 || "สวัสดีปีใหม่ 2027 💕");
+            const partnerName = state.role === 1 ? (data?.p2?.name || "แฟน") : (data?.p1?.name || "แฟน");
+            document.getElementById('partner-letter-sender').innerText = partnerName;
+            document.getElementById('partner-letter-receiver').innerText = state.myName || "คุณ";
+            document.getElementById('partner-letter-content').innerText = partnerLetter;
+            document.getElementById('blessing-pair-names').innerText = `${data?.p1?.name || 'เรา'} & ${data?.p2?.name || 'แฟน'}`;
 
-            document.getElementById('read-letter-1').innerText = l1;
-            document.getElementById('read-letter-2').innerText = l2;
-            launchFireworksBurst(5);
-
-            let remain = 300; // 5 minutes reading time
+            let remain = 300;
             document.getElementById('read-timer').innerText = formatTimer(remain);
             clearInterval(state.readTimerId);
             state.readTimerId = setInterval(() => {
@@ -1203,7 +1305,7 @@
                 document.getElementById('read-timer').innerText = formatTimer(Math.max(0, remain));
                 if (remain <= 0) {
                     clearInterval(state.readTimerId);
-                    openBlessingsPhase();
+                    window.openBlessingsPhase();
                 }
             }, 1000);
         }
@@ -1216,30 +1318,44 @@
             "ขอบคุณที่โลกนี้เหวี่ยงให้สองคนมาเจอกัน ขอให้เส้นทางข้างหน้าเต็มไปด้วยความโชคดีและความรักที่มั่นคง 💖"
         ];
 
-        function openBlessingsPhase() {
+        window.openBlessingsPhase = function() {
             clearInterval(state.readTimerId);
             document.getElementById('phase-read').classList.add('hidden');
             document.getElementById('phase-blessings').classList.remove('hidden');
             state.blessingIndex = 0;
             document.getElementById('blessing-text').innerText = blessings[0];
             burstHearts();
-        }
+        };
 
-        function drawNextBlessing() {
+        window.drawNextBlessing = function() {
             state.blessingIndex = (state.blessingIndex + 1) % blessings.length;
             document.getElementById('blessing-text').innerText = blessings[state.blessingIndex];
             burstHearts();
-        }
+        };
 
-        function closeMidnightModal() {
+        window.closeMidnightModal = function() {
             const modal = document.getElementById('midnight-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        };
+
+        // Pastel Background Floating Hearts
+        function initPastelBg() {
+            const layer = document.getElementById('pastel-bg-layer');
+            const emojis = ['💕', '✨', '💖', '🌸', '💗', '⭐', '💜'];
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'floating-deco';
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = `${Math.random() * 96}%`;
+                el.style.fontSize = `${14 + Math.random() * 18}px`;
+                el.style.animationDuration = `${8 + Math.random() * 10}s`;
+                el.style.animationDelay = `${Math.random() * 8}s`;
+                layer.appendChild(el);
+            }
         }
 
-        // ============================================================
-        // NIGHT CANVAS: STARS & FIREWORKS
-        // ============================================================
+        // Night Canvas: Stars & Fireworks
         const canvas = document.getElementById('night-canvas');
         const ctx = canvas.getContext('2d');
         let cw, ch, stars = [], fireworks = [];
@@ -1317,6 +1433,7 @@
             initPastelBg();
             resizeNightCanvas();
             animateNight();
+            initFirebase();
         };
     </script>
 </body>
